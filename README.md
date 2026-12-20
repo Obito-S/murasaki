@@ -6,7 +6,7 @@
 
 > 🎬 宣传片预览：[`promo/AirSpell_宣传片_1080p.mp4`](promo/AirSpell_宣传片_1080p.mp4)
 
-![AirSpell Icon](assets/airspell.png)
+![AirSpell Banner](assets/social_preview.png)
 
 ---
 
