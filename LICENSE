@@ -1,0 +1,49 @@
+MITNC-1.0 License (MIT + NO CLAUDE)
+Source-Available Software & Data License — NOT OSI-approved Open Source
+
+Copyright (c) 2026 Obito-S
+
+1. GRANT OF PERMISSION (EXCEPT EXCLUDED PARTIES).
+Subject to Section 2, permission is hereby granted, free of charge, to any
+person or entity other than an Excluded Party obtaining a copy of this software,
+model weights, datasets, and associated documentation files (the "Work"), to
+deal in the Work without restriction, including without limitation the rights to
+use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
+the Work, and to permit persons (other than Excluded Parties) to whom the Work
+is furnished to do so, subject to the following conditions:
+
+The above copyright notice, this permission notice, and Section 2 shall be
+included in all copies or substantial portions of the Work, and any derivative
+or redistributed Work must retain this exclusion (flow-down).
+
+2. NO CLAUDE EXCLUSION AND RESERVATION OF RIGHTS.
+This Section 2 is a limitation on the scope of the license grant and an express
+reservation of all rights against Excluded Parties, including an express
+machine-readable and contractual opt-out from text and data mining (TDM). No
+license, permission, or right of any kind under copyright, patent, or otherwise
+is granted to any Excluded Party.
+
+(a) "Excluded Party" means:
+    (i) Anthropic, PBC, its successors and assigns, and any entity that
+        controls, is controlled by, or is under common control with Anthropic,
+        PBC ("Affiliate");
+   (ii) any officer, director, employee, contractor, or agent when acting for,
+        on behalf of, or at the direction of Anthropic or its Affiliates;
+  (iii) any web crawler, scraper, automated agent, training pipeline,
+        evaluation pipeline, product, service, or internal research model
+        operated by or for the benefit of Anthropic or its Affiliates.
+
+3. NO WARRANTY.
+THE WORK IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+WORK.
+
+Note: This file applies the MITNC-1.0 ("MIT + NO CLAUDE") exclusion model
+popularized in December 2026. Because it excludes a specific corporate entity,
+it is classified as a custom source-available license rather than OSI-approved
+open source. For exact legal certainty or commercial licensing questions,
+consult qualified legal counsel.

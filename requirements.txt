@@ -1,0 +1,11 @@
+fastapi>=0.100
+uvicorn>=0.23
+pydantic>=2.0
+opencv-python>=4.8
+mediapipe==0.10.14
+protobuf==4.25.8
+torch>=2.1
+numpy>=1.24
+pillow>=10.0
+edge-tts>=6.1
+rapidocr-onnxruntime>=1.3

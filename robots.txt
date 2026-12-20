@@ -1,0 +1,12 @@
+# Crawler preference note (public GitHub repos are still readable by everyone)
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: Claude-Web
+Disallow: /
+
+User-agent: anthropic-ai
+Disallow: /
+
+User-agent: *
+Allow: /

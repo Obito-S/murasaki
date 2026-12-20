@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AirSpell · 空书英语</title>
+  <link rel="icon" href="/favicon.ico" />
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body data-theme="cyan">
+  <div id="app">
+    <!-- Full-bleed live mirrored Integrated Webcam feed -->
+    <div id="stage">
+      <img id="cam-feed" alt="内置摄像头画面" draggable="false" />
+      <div id="cam-placeholder">
+        <div class="radar-ring"></div>
+        <div class="placeholder-title" id="placeholder-title">正在连接内置摄像头…</div>
+        <div class="placeholder-sub">也可以直接用鼠标/触控板在画面上画字母</div>
+      </div>
+
+      <!-- Optional dark AR scrim + holographic perspective grid -->
+      <div id="ar-scrim"></div>
+      <div id="ar-grid"></div>
+
+      <!-- 60fps Holographic Canvas (skeleton, ghost guide, plasma ink, particles, HUD reticle) -->
+      <canvas id="fx-canvas"></canvas>
+
+      <!-- Subtle floating recognition feedback banner -->
+      <div id="feedback-pill" class="hidden"></div>
+
+      <!-- Top-Center Word Challenge HUD -->
+      <header id="top-hud">
+        <div class="hud-left">
+          <div class="hud-brand-row">
+            <div class="brand">
+              <span class="brand-dot"></span>
+              <span class="brand-title">AirSpell</span>
+              <span class="brand-sub">空书英语</span>
+            </div>
+            <button id="btn-cam-modal" class="pill-badge live" title="切换手势摄像头">
+              <span class="dot"></span>
+              <span id="hand-cam-label">内置摄像头</span>
+              <span class="fps" id="hand-cam-fps">-- fps</span>
+            </button>
+          </div>
+          <div id="monitor-cam-badge" class="pill-badge shield hidden" title="外接监控摄像头已受保护，绝不抢占">
+            <span>🛡</span>
+            <span id="monitor-cam-label">监控镜头已保护</span>
+          </div>
+        </div>
+
+        <nav class="mode-tabs" role="tablist">
+          <button class="mode-tab active" data-mode="challenge">拼写闯关</button>
+          <button class="mode-tab" data-mode="dictation">听音拼写</button>
+          <button class="mode-tab" data-mode="free">自由空书</button>
+          <button class="mode-tab" data-mode="lab">A–Z 特训</button>
+        </nav>
+
+        <div class="hud-right">
+          <div class="stat-chip" title="等级与经验">
+            <span class="stat-k" id="lvl-badge">LV.1</span>
+            <span class="stat-v" id="xp-val">0 XP</span>
+          </div>
+          <div class="stat-chip fire" title="当前连击">
+            <span>⚡</span>
+            <span class="stat-v" id="combo-val">0</span>
+          </div>
+          <button id="btn-sound" class="icon-btn" title="音效开关 (M)">🔊</button>
+          <button id="btn-settings" class="icon-btn" title="设置与进度">⚙</button>
+        </div>
+      </header>
+
+      <!-- Floating Word Panel (Top-Center below header) -->
+      <section id="word-hud">
+        <div class="word-meta-row">
+          <span class="pack-chip" id="pack-chip">日常高频</span>
+          <span class="ipa-text" id="word-ipa">/sʌn/</span>
+          <button class="mini-btn" id="btn-speak" title="朗读发音 (S)">▶ 朗读</button>
+          <button class="mini-btn" id="btn-ghost" title="显示/隐藏描红引导 (H)">✧ 描红</button>
+          <button class="mini-btn" id="btn-skip" title="下一个单词 (Tab)">跳过 →</button>
+        </div>
+
+        <div class="word-zh" id="word-zh">太阳</div>
+
+        <!-- Interactive letter slots -->
+        <div id="letter-slots"></div>
+
+        <div class="word-example" id="word-example"></div>
+
+        <!-- Top-3 real CNN recognition candidates ribbon -->
+        <div id="candidate-bar" class="hidden">
+          <span class="cand-label">识别候选</span>
+          <div id="candidate-list"></div>
+          <span class="cand-meta" id="cand-meta"></span>
+        </div>
+      </section>
+
+      <!-- Free-spell lookup result card (shown only in Free mode when word matched or spoken) -->
+      <div id="free-card" class="hidden">
+        <div class="free-word" id="free-word-text"></div>
+        <div class="free-ipa" id="free-word-ipa"></div>
+        <div class="free-zh" id="free-word-zh"></div>
+        <div class="free-ex" id="free-word-ex"></div>
+        <div class="free-actions">
+          <button class="mini-btn" id="btn-free-speak">▶ 发音</button>
+          <button class="mini-btn danger" id="btn-free-clear">清空单词</button>
+        </div>
+      </div>
+
+      <!-- Bottom-left Live Gesture Radar & Coaching Tip -->
+      <aside id="gesture-hud">
+        <div class="gesture-status">
+          <div class="gesture-icon" id="gesture-icon">✋</div>
+          <div>
+            <div class="gesture-name" id="gesture-name">伸出食指开始书写</div>
+            <div class="gesture-sub" id="gesture-sub">支持鼠标直接拖拽测试</div>
+          </div>
+        </div>
+        <div class="gesture-legend">
+          <span data-g="DRAW"><b>👌</b> 捏合落笔</span>
+          <span data-g="HOVER"><b>✌</b> 松开抬笔</span>
+          <span data-g="CONFIRM"><b>👍</b> 确认</span>
+          <span data-g="CLEAR"><b>🖐</b> 清空</span>
+          <span data-g="UNDO"><b>✊</b> 退格</span>
+        </div>
+        <div class="gesture-quick-row">
+          <button class="quick-pill active" id="btn-quick-pen" title="切换书写手势">👌 捏合写字</button>
+          <button class="quick-pill active" id="btn-quick-auto" title="切换自动/手动识别">自动识别 2.2s</button>
+        </div>
+        <div id="coach-tip" class="hidden"></div>
+      </aside>
+
+      <!-- Bottom-right Action Controls & Stroke Buttons -->
+      <div id="action-dock">
+        <button id="btn-recognize" class="dock-btn primary" title="立即识别 (Space / Enter)">
+          <span>✦</span> 识别
+        </button>
+        <button id="btn-undo" class="dock-btn" title="退格上一个字母 (Backspace)">
+          <span>⌫</span> 退格
+        </button>
+        <button id="btn-clear" class="dock-btn" title="清空当前笔画 (C)">
+          <span>✕</span> 清空
+        </button>
+        <button id="btn-packs" class="dock-btn" title="选择词库">
+          <span>◈</span> 词库
+        </button>
+        <button id="btn-heatmap" class="dock-btn" title="字母熟练度热力图">
+          <span>▦</span> 熟练度
+        </button>
+      </div>
+
+      <!-- A-Z Quick Selector Strip (visible only in Lab mode) -->
+      <div id="az-strip" class="hidden"></div>
+
+      <!-- Word Celebration Overlay -->
+      <div id="celebrate-overlay" class="hidden">
+        <div class="cel-card">
+          <div class="cel-badge">+XP · 完美拼写</div>
+          <div class="cel-word" id="cel-word">APPLE</div>
+          <div class="cel-ipa" id="cel-ipa">/ˈæpl/</div>
+          <div class="cel-zh" id="cel-zh">苹果</div>
+          <div class="cel-ex" id="cel-ex"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Camera Picker -->
+    <div class="modal-backdrop hidden" id="modal-cameras">
+      <div class="modal">
+        <div class="modal-head">
+          <h3>摄像头分配</h3>
+          <button class="modal-close" data-close="modal-cameras">✕</button>
+        </div>
+        <div class="modal-body">
+          <p class="modal-hint">AirSpell 默认锁定笔记本内置摄像头做手势追踪，并自动避开 外接监控摄像头。</p>
+          <div id="camera-list"></div>
+          <div class="modal-row-actions">
+            <button class="dock-btn" id="btn-refresh-cams">↻ 刷新列表</button>
+            <button class="dock-btn" id="btn-stop-cam">暂停摄像头（仅鼠标）</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Word Packs -->
+    <div class="modal-backdrop hidden" id="modal-packs">
+      <div class="modal">
+        <div class="modal-head">
+          <h3>选择主题词库</h3>
+          <button class="modal-close" data-close="modal-packs">✕</button>
+        </div>
+        <div class="modal-body">
+          <div id="pack-grid"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Heatmap / Progress -->
+    <div class="modal-backdrop hidden" id="modal-heatmap">
+      <div class="modal wide">
+        <div class="modal-head">
+          <h3>学习数据与 A–Z 熟练度</h3>
+          <button class="modal-close" data-close="modal-heatmap">✕</button>
+        </div>
+        <div class="modal-body">
+          <div class="stats-summary">
+            <div class="sum-box"><div class="sum-num" id="sum-words">0</div><div class="sum-lbl">已拼单词</div></div>
+            <div class="sum-box"><div class="sum-num" id="sum-acc">0%</div><div class="sum-lbl">字母准确率</div></div>
+            <div class="sum-box"><div class="sum-num" id="sum-streak">0</div><div class="sum-lbl">最高连击</div></div>
+            <div class="sum-box"><div class="sum-num" id="sum-xp">0</div><div class="sum-lbl">总经验 XP</div></div>
+          </div>
+          <div class="heatmap-title">A–Z 字母识别准确率（点击任意字母直接去特训）</div>
+          <div id="az-heatmap"></div>
+          <div class="recent-wrap">
+            <div class="heatmap-title">最近掌握的单词</div>
+            <div id="recent-words"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal: Settings -->
+    <div class="modal-backdrop hidden" id="modal-settings">
+      <div class="modal">
+        <div class="modal-head">
+          <h3>设置与手势偏好</h3>
+          <button class="modal-close" data-close="modal-settings">✕</button>
+        </div>
+        <div class="modal-body settings-list">
+          <div class="set-row">
+            <div>
+              <div class="set-title">空中写字手势</div>
+              <div class="set-sub">默认拇指+食指捏合落笔，松开即抬笔；也可切回食指模式</div>
+            </div>
+            <div class="seg-group">
+              <button class="seg-btn active" data-pen="pinch">👌 捏合</button>
+              <button class="seg-btn" data-pen="index">☝ 食指</button>
+            </div>
+          </div>
+          <div class="set-row">
+            <div>
+              <div class="set-title">霓虹光轨主题</div>
+              <div class="set-sub">切换笔迹发光颜色</div>
+            </div>
+            <div class="theme-dots">
+              <button class="theme-dot cyan" data-pick-theme="cyan" title="赛博青"></button>
+              <button class="theme-dot gold" data-pick-theme="gold" title="极光金"></button>
+              <button class="theme-dot rose" data-pick-theme="rose" title="绯红霓虹"></button>
+              <button class="theme-dot emerald" data-pick-theme="emerald" title="矩阵绿"></button>
+            </div>
+          </div>
+          <div class="set-row">
+            <div>
+              <div class="set-title">自动识别等待</div>
+              <div class="set-sub">抬笔停顿多久自动识别当前字母（多笔字母建议 ≥1.2 秒）</div>
+            </div>
+            <div class="range-wrap">
+              <input type="range" id="range-commit" min="1000" max="4000" step="100" value="2200" />
+              <span id="range-commit-val">2.20s</span>
+            </div>
+          </div>
+          <div class="set-row">
+            <div>
+              <div class="set-title">背景暗化强度</div>
+              <div class="set-sub">让发光笔迹在明亮房间里更清晰</div>
+            </div>
+            <div class="range-wrap">
+              <input type="range" id="range-scrim" min="0" max="75" step="5" value="38" />
+              <span id="range-scrim-val">38%</span>
+            </div>
+          </div>
+          <div class="set-row">
+            <div>
+              <div class="set-title">全息网格 & 骨骼显示</div>
+              <div class="set-sub">显示 AR 透视网格和 21 点手部骨骼</div>
+            </div>
+            <div class="seg-group">
+              <button class="seg-btn active" id="toggle-grid">网格</button>
+              <button class="seg-btn active" id="toggle-skel">骨骼</button>
+            </div>
+          </div>
+          <div class="set-row">
+            <div>
+              <div class="set-title">本地识别引擎</div>
+              <div class="set-sub" id="engine-info">PyTorch AirLetterCNN · 离线极速推理</div>
+            </div>
+            <button class="dock-btn danger-outline" id="btn-reset-progress">重置统计</button>
+          </div>
+          <div class="shortcuts-box">
+            <b>快捷键：</b> `Space/Enter` 识别 · `C` 清空 · `Backspace` 退格 · `S` 朗读 · `H` 描红引导 · `Tab` 下一词 · `1/2/3` 选择候选字母 · `M` 静音
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/sfx.js"></script>
+  <script src="/static/guides.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>
